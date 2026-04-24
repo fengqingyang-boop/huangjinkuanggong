@@ -835,9 +835,7 @@
         }
 
         function checkWinCondition() {
-            if (gameState.score >= gameState.targetScore) {
-                levelComplete();
-            } else if (golds.length === 0) {
+            if (golds.length === 0) {
                 levelComplete();
             }
         }
