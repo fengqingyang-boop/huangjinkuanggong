@@ -428,10 +428,10 @@
         let hook = {
             x: 400,
             y: 80,
-            angle: -Math.PI / 2,
+            angle: Math.PI / 2,
             angleSpeed: 0.02,
-            angleMin: -Math.PI + 0.3,
-            angleMax: -0.3,
+            angleMin: 0.3,
+            angleMax: Math.PI - 0.3,
             length: 0,
             maxLength: 450,
             state: 'idle',
@@ -469,7 +469,7 @@
 
             hook.x = 400;
             hook.y = 80;
-            hook.angle = -Math.PI / 2;
+            hook.angle = Math.PI / 2;
             hook.state = 'idle';
             hook.length = 0;
             hook.catchObject = null;
@@ -835,9 +835,7 @@
         }
 
         function checkWinCondition() {
-            if (gameState.score >= gameState.targetScore) {
-                levelComplete();
-            } else if (golds.length === 0) {
+            if (golds.length === 0) {
                 levelComplete();
             }
         }
