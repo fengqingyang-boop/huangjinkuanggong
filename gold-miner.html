@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄金矿工</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #CD853F 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #2C1810;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        #gameCanvas {
+            display: block;
+            cursor: pointer;
+        }
+
+        .info-bar {
+            background: linear-gradient(180deg, #5D3A1A 0%, #3D2410 100%);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #8B4513;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #DEB887;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            color: white;
+        }
+
+        .overlay h1 {
+            font-size: 48px;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .overlay h2 {
+            font-size: 32px;
+            color: #FFA500;
+            margin-bottom: 15px;
+        }
+
+        .overlay p {
+            font-size: 18px;
+            color: #DEB887;
+            margin: 10px 0;
+            text-align: center;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, #FFD700 0%, #FFA500 100%);
+            border: 3px solid #8B4513;
+            color: #2C1810;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .shop-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+            max-width: 600px;
+        }
+
+        .shop-item {
+            background: linear-gradient(180deg, #5D3A1A 0%, #3D2410 100%);
+            border: 2px solid #8B4513;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover {
+            border-color: #FFD700;
+            transform: translateY(-5px);
+        }
+
+        .shop-item.owned {
+            border-color: #32CD32;
+            opacity: 0.7;
+        }
+
+        .shop-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .shop-item-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .shop-item-name {
+            font-size: 16px;
+            color: #FFD700;
+            margin-bottom: 5px;
+        }
+
+        .shop-item-price {
+            font-size: 18px;
+            color: #32CD32;
+        }
+
+        .shop-item-desc {
+            font-size: 12px;
+            color: #DEB887;
+            margin-top: 8px;
+        }
+
+        .score-summary {
+            background: rgba(139, 69, 19, 0.5);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            padding: 20px 40px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .score-summary .row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 18px;
+        }
+
+        .score-summary .label {
+            color: #DEB887;
+        }
+
+        .score-summary .value {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #FFD700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            color: #DEB887;
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .instructions li:before {
+            content: "●";
+            color: #FFD700;
+            position: absolute;
+            left: 0;
+        }
+
+        .game-over-reason {
+            color: #FF6347;
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        .level-complete {
+            color: #32CD32;
+            font-size: 28px;
+            margin: 15px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .item-indicator {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            display: flex;
+            gap: 15px;
+            z-index: 5;
+        }
+
+        .item-slot {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #FFD700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .item-slot .count {
+            color: #32CD32;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="info-bar">
+            <div class="info-item">
+                <span class="info-label">关卡</span>
+                <span class="info-value" id="levelDisplay">1</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">当前分数</span>
+                <span class="info-value" id="scoreDisplay">0</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">目标分数</span>
+                <span class="info-value" id="targetDisplay">600</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">剩余时间</span>
+                <span class="info-value" id="timeDisplay">60</span>
+            </div>
+        </div>
+
+        <div class="item-indicator hidden" id="itemIndicator">
+            <div class="item-slot" id="dynamiteSlot">
+                <span>💣 炸药</span>
+                <span class="count" id="dynamiteCount">0</span>
+            </div>
+            <div class="item-slot" id="luckyCloverSlot">
+                <span>🍀 幸运草</span>
+                <span class="count" id="luckyCloverCount">0</span>
+            </div>
+            <div class="item-slot" id="strengthPotionSlot">
+                <span>💪 力量水</span>
+                <span class="count" id="strengthPotionCount">0</span>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+        <!-- 开始界面 -->
+        <div class="overlay" id="startScreen">
+            <h1>⛏️ 黄金矿工</h1>
+            <div class="instructions">
+                <h3>📜 游戏说明</h3>
+                <ul>
+                    <li>点击屏幕或按下空格键发射钩子</li>
+                    <li>钩子会左右摇摆，瞄准时机发射</li>
+                    <li>挖到的金子价值不同：小金块100分，中金块250分，大金块500分</li>
+                    <li>每关有目标分数，在时间内达到或超过即可通关</li>
+                    <li>挖完所有金子也可通关</li>
+                    <li>⚠️ 小心地雷！挖到地雷游戏结束</li>
+                    <li>每关结束后可以在商店购买道具</li>
+                    <li>拥有炸药时，钩子收回过程中按空格键可炸掉抓住的物品</li>
+                </ul>
+            </div>
+            <button class="btn" id="startBtn">开始游戏</button>
+        </div>
+
+        <!-- 关卡通关界面 -->
+        <div class="overlay hidden" id="levelCompleteScreen">
+            <h2>🎉 关卡完成！</h2>
+            <div class="level-complete" id="levelCompleteText">第 1 关通过</div>
+            <div class="score-summary">
+                <div class="row">
+                    <span class="label">本关得分：</span>
+                    <span class="value" id="levelScore">0</span>
+                </div>
+                <div class="row">
+                    <span class="label">总分：</span>
+                    <span class="value" id="totalScore">0</span>
+                </div>
+            </div>
+            <button class="btn" id="nextLevelBtn">进入商店</button>
+        </div>
+
+        <!-- 商店界面 -->
+        <div class="overlay hidden" id="shopScreen">
+            <h2>🏪 商店</h2>
+            <p>当前金币：<span id="shopMoney">0</span></p>
+            <div class="shop-container" id="shopContainer">
+                <div class="shop-item" data-item="dynamite">
+                    <div class="shop-item-icon">💣</div>
+                    <div class="shop-item-name">炸药</div>
+                    <div class="shop-item-price">200 金币</div>
+                    <div class="shop-item-desc">钩子收回时炸掉抓住的物品</div>
+                </div>
+                <div class="shop-item" data-item="luckyClover">
+                    <div class="shop-item-icon">🍀</div>
+                    <div class="shop-item-name">幸运草</div>
+                    <div class="shop-item-price">300 金币</div>
+                    <div class="shop-item-desc">本关金子价值增加50%</div>
+                </div>
+                <div class="shop-item" data-item="strengthPotion">
+                    <div class="shop-item-icon">💪</div>
+                    <div class="shop-item-name">力量药水</div>
+                    <div class="shop-item-price">400 金币</div>
+                    <div class="shop-item-desc">本关收回速度加快</div>
+                </div>
+            </div>
+            <button class="btn" id="startNextLevelBtn">开始下一关</button>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div class="overlay hidden" id="gameOverScreen">
+            <h2>💀 游戏结束</h2>
+            <div class="game-over-reason" id="gameOverReason">挖到地雷了！</div>
+            <div class="score-summary">
+                <div class="row">
+                    <span class="label">最终关卡：</span>
+                    <span class="value" id="finalLevel">1</span>
+                </div>
+                <div class="row">
+                    <span class="label">最终得分：</span>
+                    <span class="value" id="finalScore">0</span>
+                </div>
+            </div>
+            <button class="btn" id="restartBtn">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const levelCompleteScreen = document.getElementById('levelCompleteScreen');
+        const shopScreen = document.getElementById('shopScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const itemIndicator = document.getElementById('itemIndicator');
+
+        let gameState = {
+            level: 1,
+            score: 0,
+            totalScore: 0,
+            targetScore: 600,
+            timeLeft: 60,
+            isPlaying: false,
+            gameOver: false,
+            items: {
+                dynamite: 0,
+                luckyClover: 0,
+                strengthPotion: 0
+            },
+            luckyCloverActive: false,
+            strengthPotionActive: false
+        };
+
+        let hook = {
+            x: 400,
+            y: 80,
+            angle: -Math.PI / 2,
+            angleSpeed: 0.02,
+            angleMin: -Math.PI + 0.3,
+            angleMax: -0.3,
+            length: 0,
+            maxLength: 450,
+            state: 'idle',
+            speed: 3,
+            baseSpeed: 3,
+            catchObject: null
+        };
+
+        let golds = [];
+        let mines = [];
+        let lastTime = 0;
+        let animationId = null;
+
+        const goldSizes = {
+            small: { radius: 20, value: 100, weight: 1 },
+            medium: { radius: 35, value: 250, weight: 2 },
+            large: { radius: 50, value: 500, weight: 3 }
+        };
+
+        function initLevel() {
+            gameState.score = 0;
+            gameState.timeLeft = 60;
+            gameState.targetScore = 600 + (gameState.level - 1) * 300;
+            gameState.luckyCloverActive = false;
+            gameState.strengthPotionActive = false;
+
+            if (gameState.items.luckyClover > 0) {
+                gameState.items.luckyClover--;
+                gameState.luckyCloverActive = true;
+            }
+            if (gameState.items.strengthPotion > 0) {
+                gameState.items.strengthPotion--;
+                gameState.strengthPotionActive = true;
+            }
+
+            hook.x = 400;
+            hook.y = 80;
+            hook.angle = -Math.PI / 2;
+            hook.state = 'idle';
+            hook.length = 0;
+            hook.catchObject = null;
+            hook.speed = gameState.strengthPotionActive ? hook.baseSpeed * 1.8 : hook.baseSpeed;
+
+            golds = [];
+            mines = [];
+
+            const goldCount = 5 + (gameState.level - 1) * 3;
+            const mineCount = Math.min(2 + Math.floor(gameState.level / 2), 5);
+
+            const positions = [];
+            const minDistance = 80;
+
+            function isValidPosition(x, y, radius) {
+                for (let pos of positions) {
+                    const dx = x - pos.x;
+                    const dy = y - pos.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < minDistance + radius + pos.radius) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            for (let i = 0; i < goldCount; i++) {
+                let attempts = 0;
+                let placed = false;
+
+                while (!placed && attempts < 100) {
+                    const sizeType = ['small', 'medium', 'large'][Math.floor(Math.random() * 3)];
+                    const size = goldSizes[sizeType];
+                    const x = 80 + Math.random() * 640;
+                    const y = 150 + Math.random() * 300;
+
+                    if (isValidPosition(x, y, size.radius)) {
+                        golds.push({
+                            x: x,
+                            y: y,
+                            radius: size.radius,
+                            value: size.value,
+                            weight: size.weight,
+                            sizeType: sizeType
+                        });
+                        positions.push({ x, y, radius: size.radius });
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            }
+
+            for (let i = 0; i < mineCount; i++) {
+                let attempts = 0;
+                let placed = false;
+
+                while (!placed && attempts < 100) {
+                    const radius = 25;
+                    const x = 80 + Math.random() * 640;
+                    const y = 150 + Math.random() * 300;
+
+                    if (isValidPosition(x, y, radius)) {
+                        mines.push({
+                            x: x,
+                            y: y,
+                            radius: radius
+                        });
+                        positions.push({ x, y, radius: radius });
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            }
+
+            updateDisplay();
+            updateItemIndicator();
+        }
+
+        function updateDisplay() {
+            document.getElementById('levelDisplay').textContent = gameState.level;
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('targetDisplay').textContent = gameState.targetScore;
+            document.getElementById('timeDisplay').textContent = Math.ceil(gameState.timeLeft);
+        }
+
+        function updateItemIndicator() {
+            const hasItems = gameState.items.dynamite > 0 || 
+                            gameState.items.luckyClover > 0 || 
+                            gameState.items.strengthPotion > 0;
+
+            if (hasItems) {
+                itemIndicator.classList.remove('hidden');
+                document.getElementById('dynamiteCount').textContent = gameState.items.dynamite;
+                document.getElementById('luckyCloverCount').textContent = gameState.items.luckyClover;
+                document.getElementById('strengthPotionCount').textContent = gameState.items.strengthPotion;
+
+                document.getElementById('dynamiteSlot').style.opacity = gameState.items.dynamite > 0 ? '1' : '0.3';
+                document.getElementById('luckyCloverSlot').style.opacity = gameState.items.luckyClover > 0 ? '1' : '0.3';
+                document.getElementById('strengthPotionSlot').style.opacity = gameState.items.strengthPotion > 0 ? '1' : '0.3';
+            } else {
+                itemIndicator.classList.add('hidden');
+            }
+        }
+
+        function drawBackground() {
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, 100);
+            skyGradient.addColorStop(0, '#87CEEB');
+            skyGradient.addColorStop(1, '#B0E0E6');
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, canvas.width, 100);
+
+            const groundGradient = ctx.createLinearGradient(0, 100, 0, canvas.height);
+            groundGradient.addColorStop(0, '#8B4513');
+            groundGradient.addColorStop(0.3, '#A0522D');
+            groundGradient.addColorStop(0.7, '#654321');
+            groundGradient.addColorStop(1, '#3D2410');
+            ctx.fillStyle = groundGradient;
+            ctx.fillRect(0, 100, canvas.width, canvas.height - 100);
+
+            ctx.fillStyle = '#2F1810';
+            for (let i = 0; i < 20; i++) {
+                const x = Math.random() * canvas.width;
+                const y = 150 + Math.random() * 300;
+                const w = 30 + Math.random() * 50;
+                const h = 10 + Math.random() * 20;
+                ctx.fillRect(x, y, w, h);
+            }
+        }
+
+        function drawMiner() {
+            ctx.save();
+            ctx.translate(400, 60);
+
+            ctx.fillStyle = '#4A2810';
+            ctx.beginPath();
+            ctx.ellipse(0, 30, 25, 30, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#DEB887';
+            ctx.beginPath();
+            ctx.arc(0, -10, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.ellipse(0, -25, 22, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(-12, -40, 24, 15);
+
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(-7, -12, 3, 0, Math.PI * 2);
+            ctx.arc(7, -12, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, -5, 8, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawHook() {
+            const endX = hook.x + Math.cos(hook.angle) * hook.length;
+            const endY = hook.y + Math.sin(hook.angle) * hook.length;
+
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(hook.x, hook.y);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(endX, endY);
+            ctx.rotate(hook.angle + Math.PI / 2);
+
+            ctx.fillStyle = '#696969';
+            ctx.strokeStyle = '#404040';
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+            ctx.moveTo(-8, 0);
+            ctx.lineTo(-20, 25);
+            ctx.lineTo(-8, 15);
+            ctx.lineTo(-8, 0);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(8, 0);
+            ctx.lineTo(20, 25);
+            ctx.lineTo(8, 15);
+            ctx.lineTo(8, 0);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawGold(gold) {
+            ctx.save();
+            ctx.translate(gold.x, gold.y);
+
+            const gradient = ctx.createRadialGradient(-gold.radius * 0.3, -gold.radius * 0.3, 0, 0, 0, gold.radius);
+            gradient.addColorStop(0, '#FFD700');
+            gradient.addColorStop(0.5, '#FFA500');
+            gradient.addColorStop(1, '#B8860B');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(0, 0, gold.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#8B6914';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.beginPath();
+            ctx.arc(-gold.radius * 0.3, -gold.radius * 0.3, gold.radius * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#B8860B';
+            ctx.font = `bold ${gold.radius * 0.4}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            let value = gold.value;
+            if (gameState.luckyCloverActive) {
+                value = Math.floor(gold.value * 1.5);
+            }
+            ctx.fillText('$' + value, 0, 0);
+
+            ctx.restore();
+        }
+
+        function drawMine(mine) {
+            ctx.save();
+            ctx.translate(mine.x, mine.y);
+
+            ctx.fillStyle = '#2F2F2F';
+            ctx.beginPath();
+            ctx.arc(0, 0, mine.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#404040';
+            ctx.beginPath();
+            ctx.arc(-5, -5, mine.radius * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(-4, -mine.radius - 10, 8, 12);
+
+            ctx.fillStyle = '#FF4500';
+            ctx.beginPath();
+            ctx.arc(0, -mine.radius - 12, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFD700';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('☠', 0, 0);
+
+            ctx.restore();
+        }
+
+        function updateHook(deltaTime) {
+            if (hook.state === 'idle') {
+                hook.angle += hook.angleSpeed;
+                if (hook.angle <= hook.angleMin || hook.angle >= hook.angleMax) {
+                    hook.angleSpeed = -hook.angleSpeed;
+                }
+            } else if (hook.state === 'extending') {
+                hook.length += hook.speed;
+
+                const endX = hook.x + Math.cos(hook.angle) * hook.length;
+                const endY = hook.y + Math.sin(hook.angle) * hook.length;
+
+                if (hook.length >= hook.maxLength || endX <= 0 || endX >= canvas.width || endY >= canvas.height) {
+                    hook.state = 'retracting';
+                }
+
+                for (let i = golds.length - 1; i >= 0; i--) {
+                    const gold = golds[i];
+                    const dx = endX - gold.x;
+                    const dy = endY - gold.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < gold.radius + 15) {
+                        hook.catchObject = { type: 'gold', obj: gold, index: i };
+                        golds.splice(i, 1);
+                        hook.state = 'retracting';
+                        break;
+                    }
+                }
+
+                for (let i = mines.length - 1; i >= 0; i--) {
+                    const mine = mines[i];
+                    const dx = endX - mine.x;
+                    const dy = endY - mine.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < mine.radius + 15) {
+                        hook.catchObject = { type: 'mine', obj: mine, index: i };
+                        mines.splice(i, 1);
+                        hook.state = 'retracting';
+                        break;
+                    }
+                }
+            } else if (hook.state === 'retracting') {
+                let speed = hook.speed;
+                if (hook.catchObject && hook.catchObject.type === 'gold') {
+                    const weight = hook.catchObject.obj.weight;
+                    if (!gameState.strengthPotionActive) {
+                        speed = hook.speed / (1 + weight * 0.3);
+                    }
+                }
+                hook.length -= speed;
+
+                if (hook.length <= 0) {
+                    hook.length = 0;
+
+                    if (hook.catchObject) {
+                        if (hook.catchObject.type === 'gold') {
+                            let value = hook.catchObject.obj.value;
+                            if (gameState.luckyCloverActive) {
+                                value = Math.floor(value * 1.5);
+                            }
+                            gameState.score += value;
+                            gameState.totalScore += value;
+                        } else if (hook.catchObject.type === 'mine') {
+                            endGame('挖到地雷了！');
+                            return;
+                        }
+                        hook.catchObject = null;
+                    }
+
+                    hook.state = 'idle';
+                    updateDisplay();
+                    checkWinCondition();
+                }
+            }
+        }
+
+        function useDynamite() {
+            if (gameState.items.dynamite > 0 && hook.state === 'retracting' && hook.catchObject) {
+                gameState.items.dynamite--;
+                hook.catchObject = null;
+                updateItemIndicator();
+            }
+        }
+
+        function shootHook() {
+            if (hook.state === 'idle') {
+                hook.state = 'extending';
+            } else if (hook.state === 'retracting' && hook.catchObject && gameState.items.dynamite > 0) {
+                useDynamite();
+            }
+        }
+
+        function checkWinCondition() {
+            if (gameState.score >= gameState.targetScore) {
+                levelComplete();
+            } else if (golds.length === 0) {
+                levelComplete();
+            }
+        }
+
+        function levelComplete() {
+            gameState.isPlaying = false;
+            cancelAnimationFrame(animationId);
+
+            document.getElementById('levelCompleteText').textContent = `第 ${gameState.level} 关通过`;
+            document.getElementById('levelScore').textContent = gameState.score;
+            document.getElementById('totalScore').textContent = gameState.totalScore;
+
+            levelCompleteScreen.classList.remove('hidden');
+        }
+
+        function endGame(reason) {
+            gameState.isPlaying = false;
+            gameState.gameOver = true;
+            cancelAnimationFrame(animationId);
+
+            document.getElementById('gameOverReason').textContent = reason;
+            document.getElementById('finalLevel').textContent = gameState.level;
+            document.getElementById('finalScore').textContent = gameState.totalScore;
+
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function gameLoop(timestamp) {
+            if (!gameState.isPlaying) return;
+
+            const deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+
+            if (gameState.timeLeft > 0) {
+                gameState.timeLeft -= deltaTime / 1000;
+                if (gameState.timeLeft <= 0) {
+                    gameState.timeLeft = 0;
+                    if (gameState.score >= gameState.targetScore) {
+                        levelComplete();
+                        return;
+                    } else {
+                        endGame('时间到了，未达到目标分数！');
+                        return;
+                    }
+                }
+                updateDisplay();
+            }
+
+            updateHook(deltaTime);
+
+            drawBackground();
+
+            for (let gold of golds) {
+                drawGold(gold);
+            }
+            for (let mine of mines) {
+                drawMine(mine);
+            }
+
+            if (hook.catchObject && hook.catchObject.type === 'gold') {
+                const gold = hook.catchObject.obj;
+                const endX = hook.x + Math.cos(hook.angle) * hook.length;
+                const endY = hook.y + Math.sin(hook.angle) * hook.length;
+                gold.x = endX;
+                gold.y = endY;
+                drawGold(gold);
+            } else if (hook.catchObject && hook.catchObject.type === 'mine') {
+                const mine = hook.catchObject.obj;
+                const endX = hook.x + Math.cos(hook.angle) * hook.length;
+                const endY = hook.y + Math.sin(hook.angle) * hook.length;
+                mine.x = endX;
+                mine.y = endY;
+                drawMine(mine);
+            }
+
+            drawMiner();
+            drawHook();
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function openShop() {
+            levelCompleteScreen.classList.add('hidden');
+            shopScreen.classList.remove('hidden');
+            document.getElementById('shopMoney').textContent = gameState.totalScore;
+            updateShopItems();
+        }
+
+        function updateShopItems() {
+            const shopItems = document.querySelectorAll('.shop-item');
+            shopItems.forEach(item => {
+                const itemType = item.dataset.item;
+                const price = {
+                    dynamite: 200,
+                    luckyClover: 300,
+                    strengthPotion: 400
+                }[itemType];
+
+                if (gameState.totalScore < price) {
+                    item.classList.add('disabled');
+                } else {
+                    item.classList.remove('disabled');
+                }
+            });
+        }
+
+        function buyItem(itemType) {
+            const prices = {
+                dynamite: 200,
+                luckyClover: 300,
+                strengthPotion: 400
+            };
+
+            const price = prices[itemType];
+            if (gameState.totalScore >= price) {
+                gameState.totalScore -= price;
+                gameState.items[itemType]++;
+                document.getElementById('shopMoney').textContent = gameState.totalScore;
+                updateShopItems();
+            }
+        }
+
+        function startNextLevel() {
+            shopScreen.classList.add('hidden');
+            gameState.level++;
+            gameState.score = 0;
+            initLevel();
+            gameState.isPlaying = true;
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function restartGame() {
+            gameOverScreen.classList.add('hidden');
+            gameState = {
+                level: 1,
+                score: 0,
+                totalScore: 0,
+                targetScore: 600,
+                timeLeft: 60,
+                isPlaying: false,
+                gameOver: false,
+                items: {
+                    dynamite: 0,
+                    luckyClover: 0,
+                    strengthPotion: 0
+                },
+                luckyCloverActive: false,
+                strengthPotionActive: false
+            };
+            initLevel();
+            startScreen.classList.remove('hidden');
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            initLevel();
+            gameState.isPlaying = true;
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(gameLoop);
+        });
+
+        document.getElementById('nextLevelBtn').addEventListener('click', openShop);
+
+        document.getElementById('startNextLevelBtn').addEventListener('click', startNextLevel);
+
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        document.querySelectorAll('.shop-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const itemType = item.dataset.item;
+                buyItem(itemType);
+            });
+        });
+
+        canvas.addEventListener('click', shootHook);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                shootHook();
+            }
+        });
+
+        drawBackground();
+        drawMiner();
+    </script>
+</body>
+</html>
